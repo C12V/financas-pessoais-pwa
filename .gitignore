@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Node / Build (caso ferramentas locais sejam usadas)
+node_modules/
+dist/
+build/
+coverage/
+*.o
+
+# Bancos de dados locais
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Logs e arquivos temporários
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+
+# Ambiente / Sistema Operacional
+.env
+.env.local
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores / IDEs
+.vscode/
+.idea/
+*.sublime-workspace

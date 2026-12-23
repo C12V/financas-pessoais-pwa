@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Aplicativo PWA offline-first de finanças pessoais com gráficos SVG interativos, orçamentos mensais, metas financeiras e importação/exportação CSV e JSON." />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Finanças Pessoais PWA</title>
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="./icons/icon-192.svg" alt="Ícone Finanças Pessoais PWA" class="brand-icon" width="40" height="40" />
+        <div class="brand-text">
+          <h1 class="brand-title">Finanças Pessoais</h1>
+          <div class="brand-subtitle">
+            <span id="network-status-dot" class="status-dot" aria-hidden="true"></span>
+            <span id="network-status-text">Offline-first pronto</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-install-pwa" type="button" class="btn btn-secondary btn-sm hidden" aria-label="Instalar aplicativo">
+          📲 <span class="btn-label-hide-sm">Instalar App</span>
+        </button>
+        <button id="btn-load-demo" type="button" class="btn btn-secondary btn-sm" title="Carregar 6 meses de dados de exemplo">
+          ✨ <span class="btn-label-hide-sm">Carregar Demo</span>
+        </button>
+        <button id="btn-theme-toggle" type="button" class="btn btn-secondary btn-icon" aria-label="Alternar tema claro ou escuro" title="Alternar tema">
+          🌙
+        </button>
+        <button id="btn-new-transaction" type="button" class="btn btn-primary btn-sm">
+          ➕ <span class="btn-label-hide-sm">Nova Transação</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-bar" aria-label="Navegação principal">
+      <button type="button" class="nav-tab is-active" data-tab="overview" aria-selected="true">
+        📊 Visão Geral
+      </button>
+      <button type="button" class="nav-tab" data-tab="transactions" aria-selected="false">
+        💳 Transações
+      </button>
+      <button type="button" class="nav-tab" data-tab="budgets" aria-selected="false">
+        📉 Orçamentos
+        <span id="nav-budget-alert-badge" class="nav-badge hidden" title="Orçamentos em alerta ou estourados">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="goals" aria-selected="false">
+        🎯 Metas
+      </button>
+      <button type="button" class="nav-tab" data-tab="categories" aria-selected="false">
+        🏷️ Categorias
+      </button>
+      <button type="button" class="nav-tab" data-tab="data" aria-selected="false">
+        💾 Dados &amp; Backup
+      </button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== ABA: VISÃO GERAL ==================== -->
+    <section id="view-overview" class="view-panel is-active" aria-label="Visão geral financeira">
+      <div id="welcome-banner" class="welcome-banner hidden">
+        <div>
+          <h3>Bem-vindo ao seu painel financeiro offline-first!</h3>
+          <p>Todos os dados ficam salvos localmente no seu navegador. Comece registrando uma transação ou explore com dados realistas em 1 clique.</p>
+        </div>
+        <div class="header-actions">
+          <button id="btn-banner-demo" type="button" class="btn btn-primary btn-sm">✨ Carregar Dados de Demonstração</button>
+          <button id="btn-banner-new-tx" type="button" class="btn btn-secondary btn-sm">➕ Primeira Transação</button>
+        </div>
+      </div>
+
+      <div class="filters-bar" aria-label="Filtros do painel">
+        <div class="filter-field">
+          <label class="field-label" for="filter-period">Período</label>
+          <select id="filter-period" class="select">
+            <option value="month">Mês selecionado</option>
+            <option value="last3">Últimos 3 meses</option>
+            <option value="last6">Últimos 6 meses</option>
+            <option value="year">Ano selecionado</option>
+            <option value="all">Todo o período</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label class="field-label" for="filter-month">Mês de referência</label>
+          <input id="filter-month" type="month" class="input" />
+        </div>
+
+        <div class="filter-field">
+          <label class="field-label" for="filter-type">Tipo</label>
+          <select id="filter-type" class="select">
+            <option value="all">Todos</option>
+            <option value="income">Receitas</option>
+            <option value="expense">Despesas</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label class="field-label" for="filter-category">Categoria</label>
+          <select id="filter-category" class="select">
+            <option value="all">Todas as categorias</option>
+          </select>
+        </div>
+
+        <div class="filter-field filter-search">
+          <label class="field-label" for="filter-search">Buscar</label>
+          <input id="filter-search" type="search" class="input" placeholder="Descrição, categoria ou nota..." />
+        </div>
+
+        <div class="filter-field">
+          <button id="btn-reset-filters" type="button" class="btn btn-secondary" style="width: 100%;">
+            ↺ Limpar filtros
+          </button>
+        </div>
+      </div>
+
+      <!-- Cards de resumo -->
+      <div class="kpi-grid">
+        <article class="kpi-card kpi-balance">
+          <div class="kpi-top">
+            <span class="kpi-label">Saldo Atual</span>
+            <span class="kpi-icon" aria-hidden="true">💰</span>
+          </div>
+          <div id="kpi-balance-value" class="kpi-value">R$ 0,00</div>
+          <div id="kpi-balance-meta" class="kpi-meta">0 transações no período</div>
+        </article>
+
+        <article class="kpi-card kpi-income">
+          <div class="kpi-top">
+            <span class="kpi-label">Receitas</span>
+            <span class="kpi-icon" aria-hidden="true">📈</span>
+          </div>
+          <div id="kpi-income-value" class="kpi-value text-income">R$ 0,00</div>
+          <div id="kpi-income-meta" class="kpi-meta">Entradas no período</div>
+        </article>
+
+        <article class="kpi-card kpi-expense">
+          <div class="kpi-top">
+            <span class="kpi-label">Despesas</span>
+            <span class="kpi-icon" aria-hidden="true">📉</span>
+          </div>
+          <div id="kpi-expense-value" class="kpi-value text-expense">R$ 0,00</div>
+          <div id="kpi-expense-meta" class="kpi-meta">Saídas no período</div>
+        </article>
+
+        <article class="kpi-card kpi-savings">
+          <div class="kpi-top">
+            <span class="kpi-label">Taxa de Poupança</span>
+            <span class="kpi-icon" aria-hidden="true">🏦</span>
+          </div>
+          <div id="kpi-savings-value" class="kpi-value">0,0%</div>
+          <div id="kpi-savings-meta" class="kpi-meta">Percentual retido das receitas</div>
+        </article>
+      </div>
+
+      <!-- Gráficos SVG Interativos -->
+      <div class="charts-grid">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Fluxo de Caixa Mensal</h2>
+              <p class="card-subtitle">Receitas vs despesas dos últimos 6 meses (SVG interativo)</p>
+            </div>
+            <select id="cashflow-range-select" class="select" style="width: auto;" aria-label="Janela do fluxo de caixa">
+              <option value="4">4 meses</option>
+              <option value="6" selected>6 meses</option>
+              <option value="12">12 meses</option>
+            </select>
+          </div>
+          <div id="cashflow-chart-container" class="chart-host"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Despesas por Categoria</h2>
+              <p class="card-subtitle">Passe o mouse ou clique para filtrar a categoria</p>
+            </div>
+          </div>
+          <div id="donut-chart-container" class="chart-host"></div>
+        </article>
+      </div>
+
+      <!-- Resumo de Orçamentos e Metas -->
+      <div class="overview-lower-grid">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Orçamentos do Mês</h2>
+              <p id="overview-budgets-subtitle" class="card-subtitle">Alertas a partir de 80% do limite</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" data-goto-tab="budgets">Ver todos →</button>
+          </div>
+          <div id="overview-budgets-list" class="compact-list"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Metas Financeiras</h2>
+              <p class="card-subtitle">Acompanhamento de reservas e objetivos</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" data-goto-tab="goals">Gerenciar →</button>
+          </div>
+          <div id="overview-goals-list" class="compact-list"></div>
+        </article>
+      </div>
+
+      <!-- Últimas Transações -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Transações Recentes (Filtradas)</h2>
+            <p class="card-subtitle">Exibindo até 8 lançamentos mais recentes do filtro atual</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" data-goto-tab="transactions">Ver tabela completa →</button>
+        </div>
+        <div id="overview-recent-tx-container" class="table-wrap"></div>
+      </article>
+    </section>
+
+    <!-- ==================== ABA: TRANSAÇÕES ==================== -->
+    <section id="view-transactions" class="view-panel" aria-label="Gerenciamento de transações">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Transações</h2>
+          <p class="section-desc">Gerencie receitas e despesas, aplique filtros, edite, exclua ou exporte em CSV/JSON.</p>
+        </div>
+        <div class="header-actions">
+          <button id="btn-export-csv-quick" type="button" class="btn btn-secondary btn-sm">⬇️ Exportar CSV</button>
+          <button id="btn-tx-tab-new" type="button" class="btn btn-primary btn-sm">➕ Nova Transação</button>
+        </div>
+      </div>
+
+      <div class="filters-bar" aria-label="Filtros de transações">
+        <div class="filter-field">
+          <label class="field-label" for="tx-filter-period">Período</label>
+          <select id="tx-filter-period" class="select">
+            <option value="month">Mês selecionado</option>
+            <option value="last3">Últimos 3 meses</option>
+            <option value="last6">Últimos 6 meses</option>
+            <option value="year">Ano selecionado</option>
+            <option value="all">Todo o período</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label class="field-label" for="tx-filter-month">Mês</label>
+          <input id="tx-filter-month" type="month" class="input" />
+        </div>
+        <div class="filter-field">
+          <label class="field-label" for="tx-filter-type">Tipo</label>
+          <select id="tx-filter-type" class="select">
+            <option value="all">Todos</option>
+            <option value="income">Receitas</option>
+            <option value="expense">Despesas</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label class="field-label" for="tx-filter-category">Categoria</label>
+          <select id="tx-filter-category" class="select">
+            <option value="all">Todas</option>
+          </select>
+        </div>
+        <div class="filter-field filter-search">
+          <label class="field-label" for="tx-filter-search">Busca</label>
+          <input id="tx-filter-search" type="search" class="input" placeholder="Buscar descrição, nota ou categoria..." />
+        </div>
+        <div class="filter-field">
+          <label class="field-label" for="tx-sort-order">Ordenar por</label>
+          <select id="tx-sort-order" class="select">
+            <option value="date-desc">Data (mais recente)</option>
+            <option value="date-asc">Data (mais antiga)</option>
+            <option value="amount-desc">Maior valor</option>
+            <option value="amount-asc">Menor valor</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="tx-filtered-summary" class="filtered-summary"></div>
+
+      <div class="card">
+        <div id="transactions-table-container" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA: ORÇAMENTOS ==================== -->
+    <section id="view-budgets" class="view-panel" aria-label="Orçamentos mensais">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Orçamentos Mensais</h2>
+          <p class="section-desc">Defina limites por categoria de despesa. Alertas automáticos em <strong>&ge; 80%</strong> (atenção) e <strong>&ge; 100%</strong> (estourado).</p>
+        </div>
+        <div class="header-actions">
+          <input id="budget-view-month" type="month" class="input" style="width: auto;" aria-label="Mês do orçamento" />
+          <button id="btn-new-budget" type="button" class="btn btn-primary btn-sm">➕ Novo Orçamento</button>
+        </div>
+      </div>
+
+      <div id="budgets-summary-strip" class="filtered-summary"></div>
+      <div id="budgets-grid" class="cards-grid-2"></div>
+    </section>
+
+    <!-- ==================== ABA: METAS ==================== -->
+    <section id="view-goals" class="view-panel" aria-label="Metas financeiras">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Metas Financeiras</h2>
+          <p class="section-desc">Crie objetivos com valor alvo, prazo e registre aportes acompanhando seu progresso.</p>
+        </div>
+        <div class="header-actions">
+          <button id="btn-new-goal" type="button" class="btn btn-primary btn-sm">➕ Nova Meta</button>
+        </div>
+      </div>
+
+      <div id="goals-summary-strip" class="filtered-summary"></div>
+      <div id="goals-grid" class="cards-grid-3"></div>
+    </section>
+
+    <!-- ==================== ABA: CATEGORIAS ==================== -->
+    <section id="view-categories" class="view-panel" aria-label="Categorias personalizáveis">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Categorias Personalizáveis</h2>
+          <p class="section-desc">Personalize nomes, cores e ícones para receitas e despesas. Transações são reatribuídas com segurança ao excluir.</p>
+        </div>
+        <div class="header-actions">
+          <button id="btn-new-category" type="button" class="btn btn-primary btn-sm">➕ Nova Categoria</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 1rem;">
+        <div class="card-header">
+          <h3 class="card-title">Despesas</h3>
+        </div>
+        <div id="categories-expense-grid" class="cards-grid-3"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Receitas</h3>
+        </div>
+        <div id="categories-income-grid" class="cards-grid-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA: DADOS & BACKUP ==================== -->
+    <section id="view-data" class="view-panel" aria-label="Importação, exportação e backup de dados">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Dados &amp; Backup</h2>
+          <p class="section-desc">Exporte e importe em CSV (RFC 4180) ou JSON completo. Seus dados permanecem 100% privados no dispositivo.</p>
+        </div>
+      </div>
+
+      <div class="cards-grid-2">
+        <article class="card">
+          <h3 class="card-title">Backup Completo em JSON</h3>
+          <p class="card-subtitle">Inclui transações, categorias, orçamentos mensais, metas financeiras e aportes.</p>
+          <div class="data-card-actions">
+            <button id="btn-export-json" type="button" class="btn btn-primary">⬇️ Exportar JSON</button>
+            <label class="btn btn-secondary" for="input-import-json">⬆️ Importar JSON</label>
+            <input id="input-import-json" type="file" accept=".json,application/json" class="sr-only" />
+          </div>
+          <div style="margin-top: 0.75rem;">
+            <label class="inline-check">
+              <input id="chk-json-merge" type="checkbox" />
+              Mesclar com os dados atuais (em vez de substituir tudo)
+            </label>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Planilha de Transações (CSV)</h3>
+          <p class="card-subtitle">Exportação e importação compatíveis com Excel, LibreOffice e RFC 4180.</p>
+          <div class="data-card-actions">
+            <button id="btn-export-csv" type="button" class="btn btn-primary">⬇️ Exportar CSV</button>
+            <label class="btn btn-secondary" for="input-import-csv">⬆️ Importar CSV</label>
+            <input id="input-import-csv" type="file" accept=".csv,text/csv" class="sr-only" />
+          </div>
+          <div class="csv-help">
+            Colunas aceitas na importação CSV (com cabeçalho):
+            <code>data,tipo,categoria,descricao,valor,notas</code>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Dados de Demonstração</h3>
+          <p class="card-subtitle">Carregue 6 meses de histórico realista com categorias, alertas de orçamento e metas em 1 clique.</p>
+          <div class="data-card-actions">
+            <button id="btn-data-load-demo" type="button" class="btn btn-secondary">✨ Carregar Demo (6 meses)</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Reiniciar Armazenamento Local</h3>
+          <p class="card-subtitle">Remove todas as transações, orçamentos e metas salvas neste navegador. Faça um backup JSON antes!</p>
+          <div class="data-card-actions">
+            <button id="btn-clear-all-data" type="button" class="btn btn-danger">🗑️ Limpar Todos os Dados</button>
+          </div>
+        </article>
+      </div>
+
+      <article class="card" style="margin-top: 1rem;">
+        <h3 class="card-title">Resumo do Armazenamento Local</h3>
+        <div id="storage-stats" class="filtered-summary" style="margin-top: 0.75rem; margin-bottom: 0;"></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    Finanças Pessoais PWA &bull; 100% offline-first com armazenamento local (<code>localStorage</code>), gráficos SVG nativos e zero dependências externas.
+  </footer>
+
+  <!-- ==================== MODAL: TRANSAÇÃO ==================== -->
+  <div id="modal-transaction" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-tx-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-tx-title" class="modal-title">Nova Transação</h3>
+        <button type="button" class="btn btn-ghost btn-icon-sm" data-close-modal="modal-transaction" aria-label="Fechar modal">✕</button>
+      </div>
+      <form id="form-transaction">
+        <div class="modal-body">
+          <input id="tx-id" type="hidden" />
+          <div class="type-toggle" role="group" aria-label="Tipo da transação">
+            <button type="button" id="tx-type-expense-btn" class="type-toggle-btn is-expense is-active" data-tx-type="expense">📉 Despesa</button>
+            <button type="button" id="tx-type-income-btn" class="type-toggle-btn is-income" data-tx-type="income">📈 Receita</button>
+          </div>
+          <input id="tx-type" type="hidden" value="expense" />
+
+          <div class="filter-field">
+            <label class="field-label" for="tx-description">Descrição *</label>
+            <input id="tx-description" type="text" class="input" maxlength="120" required placeholder="Ex.: Supermercado, Salário mensal..." />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="filter-field">
+              <label class="field-label" for="tx-amount">Valor (R$) *</label>
+              <input id="tx-amount" type="text" inputmode="decimal" class="input tabular-nums" required placeholder="0,00" />
+            </div>
+            <div class="filter-field">
+              <label class="field-label" for="tx-date">Data *</label>
+              <input id="tx-date" type="date" class="input" required />
+            </div>
+          </div>
+
+          <div class="filter-field">
+            <label class="field-label" for="tx-category">Categoria *</label>
+            <select id="tx-category" class="select" required></select>
+          </div>
+
+          <div class="filter-field">
+            <label class="field-label" for="tx-notes">Notas (opcional)</label>
+            <textarea id="tx-notes" class="textarea" maxlength="280" placeholder="Detalhes adicionais, parcela, forma de pagamento..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-transaction">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Transação</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ORÇAMENTO ==================== -->
+  <div id="modal-budget" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-budget-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-budget-title" class="modal-title">Configurar Orçamento Mensal</h3>
+        <button type="button" class="btn btn-ghost btn-icon-sm" data-close-modal="modal-budget" aria-label="Fechar modal">✕</button>
+      </div>
+      <form id="form-budget">
+        <div class="modal-body">
+          <div class="filter-field">
+            <label class="field-label" for="budget-month">Mês *</label>
+            <input id="budget-month" type="month" class="input" required />
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="budget-category">Categoria de despesa *</label>
+            <select id="budget-category" class="select" required></select>
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="budget-limit">Limite mensal (R$) *</label>
+            <input id="budget-limit" type="text" inputmode="decimal" class="input tabular-nums" required placeholder="Ex.: 1200,00" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-budget">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Orçamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: META ==================== -->
+  <div id="modal-goal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-goal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-goal-title" class="modal-title">Nova Meta Financeira</h3>
+        <button type="button" class="btn btn-ghost btn-icon-sm" data-close-modal="modal-goal" aria-label="Fechar modal">✕</button>
+      </div>
+      <form id="form-goal">
+        <div class="modal-body">
+          <input id="goal-id" type="hidden" />
+          <div class="form-grid-2">
+            <div class="filter-field">
+              <label class="field-label" for="goal-name">Nome da meta *</label>
+              <input id="goal-name" type="text" class="input" maxlength="80" required placeholder="Ex.: Reserva de Emergência" />
+            </div>
+            <div class="filter-field">
+              <label class="field-label" for="goal-icon">Ícone</label>
+              <input id="goal-icon" type="text" class="input" maxlength="4" value="🎯" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="filter-field">
+              <label class="field-label" for="goal-target">Valor alvo (R$) *</label>
+              <input id="goal-target" type="text" inputmode="decimal" class="input tabular-nums" required placeholder="10000,00" />
+            </div>
+            <div class="filter-field">
+              <label class="field-label" for="goal-current">Valor atual (R$)</label>
+              <input id="goal-current" type="text" inputmode="decimal" class="input tabular-nums" placeholder="0,00" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="filter-field">
+              <label class="field-label" for="goal-deadline">Prazo (opcional)</label>
+              <input id="goal-deadline" type="date" class="input" />
+            </div>
+            <div class="filter-field">
+              <label class="field-label" for="goal-color">Cor</label>
+              <input id="goal-color" type="color" class="color-swatch-input" value="#0ea5e9" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-goal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Meta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: APORTE EM META ==================== -->
+  <div id="modal-goal-contribute" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-contribute-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-contribute-title" class="modal-title">Registrar Aporte</h3>
+        <button type="button" class="btn btn-ghost btn-icon-sm" data-close-modal="modal-goal-contribute" aria-label="Fechar modal">✕</button>
+      </div>
+      <form id="form-goal-contribute">
+        <div class="modal-body">
+          <input id="contribute-goal-id" type="hidden" />
+          <p id="contribute-goal-label" class="card-subtitle" style="margin: 0;"></p>
+          <div class="form-grid-2">
+            <div class="filter-field">
+              <label class="field-label" for="contribute-amount">Valor do aporte (R$) *</label>
+              <input id="contribute-amount" type="text" inputmode="decimal" class="input tabular-nums" required placeholder="500,00" />
+            </div>
+            <div class="filter-field">
+              <label class="field-label" for="contribute-date">Data *</label>
+              <input id="contribute-date" type="date" class="input" required />
+            </div>
+          </div>
+          <div class="filter-field">
+            <label class="field-label" for="contribute-note">Observação</label>
+            <input id="contribute-note" type="text" class="input" maxlength="120" placeholder="Ex.: Aporte mensal" />
+          </div>
+          <label class="inline-check">
+            <input id="contribute-as-expense" type="checkbox" checked />
+            Registrar também como despesa na categoria "Metas &amp; Reservas"
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-goal-contribute">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Confirmar Aporte</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CATEGORIA ==================== -->
+  <div id="modal-category" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-category-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-category-title" class="modal-title">Nova Categoria</h3>
+        <button type="button" class="btn btn-ghost btn-icon-sm" data-close-modal="modal-category" aria-label="Fechar modal">✕</button>
+      </div>
+      <form id="form-category">
+        <div class="modal-body">
+          <input id="cat-id" type="hidden" />
+          <div class="form-grid-2">
+            <div class="filter-field">
+              <label class="field-label" for="cat-name">Nome *</label>
+              <input id="cat-name" type="text" class="input" maxlength="48" required placeholder="Ex.: Pets, Assinaturas..." />
+            </div>
+            <div class="filter-field">
+              <label class="field-label" for="cat-type">Tipo *</label>
+              <select id="cat-type" class="select" required>
+                <option value="expense">Despesa</option>
+                <option value="income">Receita</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="filter-field">
+              <label class="field-label" for="cat-icon">Ícone (emoji)</label>
+              <input id="cat-icon" type="text" class="input" maxlength="4" value="🏷️" />
+            </div>
+            <div class="filter-field">
+              <label class="field-label" for="cat-color">Cor</label>
+              <input id="cat-color" type="color" class="color-swatch-input" value="#6366f1" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-category">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Categoria</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Container de Toasts -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./js/store.js" defer></script>
+  <script src="./js/analytics.js" defer></script>
+  <script src="./js/charts.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</body>
+</html>
