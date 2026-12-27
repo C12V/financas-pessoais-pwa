@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Finanças Pessoais PWA">
+  <defs>
+    <linearGradient id="grad512" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="55%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="bar512" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#ccfbf1"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="104" fill="url(#grad512)"/>
+  <circle cx="404" cy="108" r="56" fill="#fde047" fill-opacity="0.2"/>
+  <circle cx="404" cy="108" r="24" fill="#fde047"/>
+  <rect x="118" y="256" width="64" height="118" rx="16" fill="url(#bar512)" fill-opacity="0.88"/>
+  <rect x="224" y="192" width="64" height="182" rx="16" fill="url(#bar512)" fill-opacity="0.94"/>
+  <rect x="330" y="132" width="64" height="242" rx="16" fill="#ffffff"/>
+  <path d="M108 220 L214 156 L298 178 L392 104" fill="none" stroke="#fde047" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="96" y="394" width="320" height="20" rx="10" fill="#99f6e4"/>
+</svg>
