@@ -18,8 +18,7 @@
     deferredInstallPrompt: null
   };
 
-  /* ==================== Helpers de DOM ==================== */
-  function $(id) {
+    function $(id) {
     return document.getElementById(id);
   }
 
@@ -54,20 +53,19 @@
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   }
 
-  /* ==================== Toasts ==================== */
-  function showToast(message, variant) {
+    function showToast(message, variant) {
     const container = $("toast-container");
     if (!container) {
       return;
     }
     const toast = h("div", `toast is-${variant || "info"}`);
     const icons = {
-      success: "✅",
-      error: "⚠️",
-      warning: "🔔",
-      info: "ℹ️"
+      success: "OK",
+      error: "!",
+      warning: "*",
+      info: "i"
     };
-    toast.appendChild(h("span", "", icons[variant] || "ℹ️"));
+    toast.appendChild(h("span", "", icons[variant] || "i"));
     toast.appendChild(h("span", "", message));
     container.appendChild(toast);
 
@@ -83,13 +81,12 @@
     }, 3600);
   }
 
-  /* ==================== Tema Claro / Escuro ==================== */
-  function applyTheme(theme) {
+    function applyTheme(theme) {
     const normalized = theme === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", normalized);
     const toggleBtn = $("btn-theme-toggle");
     if (toggleBtn) {
-      toggleBtn.textContent = normalized === "dark" ? "☀️" : "🌙";
+      toggleBtn.textContent = normalized === "dark" ? "Claro" : "Escuro";
       toggleBtn.title = normalized === "dark" ? "Mudar para tema claro" : "Mudar para tema escuro";
     }
   }
@@ -101,8 +98,7 @@
     showToast(`Tema ${next === "dark" ? "escuro" : "claro"} ativado.`, "info");
   }
 
-  /* ==================== Navegação por Abas ==================== */
-  function switchTab(tabName) {
+    function switchTab(tabName) {
     uiState.activeTab = tabName;
     document.querySelectorAll(".nav-tab").forEach((btn) => {
       const isActive = btn.getAttribute("data-tab") === tabName;
@@ -115,8 +111,7 @@
     renderAll();
   }
 
-  /* ==================== Modais ==================== */
-  function openModal(id) {
+    function openModal(id) {
     const modal = $(id);
     if (!modal) {
       return;
@@ -141,8 +136,7 @@
     });
   }
 
-  /* ==================== Sincronização de Filtros ==================== */
-  function populateCategorySelects(state) {
+    function populateCategorySelects(state) {
     const selectIds = ["filter-category", "tx-filter-category"];
     selectIds.forEach((id) => {
       const el = $(id);
@@ -246,7 +240,7 @@
       return Object.assign({}, tx, {
         categoryName: cat ? cat.name : "Outros",
         categoryColor: cat ? cat.color : "#64748b",
-        categoryIcon: cat ? cat.icon : "📦"
+        categoryIcon: cat ? cat.icon : "OD"
       });
     });
   }
@@ -276,15 +270,14 @@
     });
   }
 
-  /* ==================== Renderização: Tabela de Transações ==================== */
-  function buildTransactionsTable(transactions, showEmptyCTA) {
+    function buildTransactionsTable(transactions, showEmptyCTA) {
     if (transactions.length === 0) {
       const empty = h("div", "empty-state");
-      empty.appendChild(h("div", "empty-state-icon", "🧾"));
+      empty.appendChild(h("div", "empty-state-icon", "—"));
       empty.appendChild(h("h3", "", "Nenhuma transação encontrada"));
       empty.appendChild(h("p", "", "Ajuste os filtros ou adicione um novo lançamento."));
       if (showEmptyCTA) {
-        const btn = h("button", "btn btn-primary btn-sm", "➕ Nova Transação");
+        const btn = h("button", "btn btn-primary btn-sm", "Nova Transação");
         btn.type = "button";
         btn.addEventListener("click", () => openTransactionModal());
         empty.appendChild(btn);
@@ -342,13 +335,13 @@
       const actionsTd = h("td", "col-right");
       const actionsWrap = h("div", "row-actions");
 
-      const editBtn = h("button", "btn btn-ghost btn-icon-sm", "✏️");
+      const editBtn = h("button", "btn btn-ghost btn-sm", "Editar");
       editBtn.type = "button";
       editBtn.title = "Editar transação";
       editBtn.setAttribute("aria-label", `Editar ${tx.description}`);
       editBtn.addEventListener("click", () => openTransactionModal(tx));
 
-      const delBtn = h("button", "btn btn-ghost btn-icon-sm", "🗑️");
+      const delBtn = h("button", "btn btn-ghost btn-sm", "Excluir");
       delBtn.type = "button";
       delBtn.title = "Excluir transação";
       delBtn.setAttribute("aria-label", `Excluir ${tx.description}`);
@@ -375,8 +368,7 @@
     return table;
   }
 
-  /* ==================== Renderização: Resumo & Visão Geral ==================== */
-  function renderOverview(state, filteredTx) {
+    function renderOverview(state, filteredTx) {
     const welcomeBanner = $("welcome-banner");
     if (welcomeBanner) {
       welcomeBanner.classList.toggle("hidden", state.transactions.length > 0);
@@ -533,8 +525,7 @@
     recentContainer.appendChild(buildTransactionsTable(filteredTx.slice(0, 8), true));
   }
 
-  /* ==================== Renderização: Aba Transações ==================== */
-  function renderTransactionsTab(filteredTx) {
+    function renderTransactionsTab(filteredTx) {
     const summary = Analytics.calculateSummary(filteredTx);
     const strip = $("tx-filtered-summary");
     if (strip) {
@@ -560,8 +551,7 @@
     container.appendChild(buildTransactionsTable(filteredTx, true));
   }
 
-  /* ==================== Renderização: Orçamentos ==================== */
-  function renderBudgetsTab(state) {
+    function renderBudgetsTab(state) {
     const usage = Analytics.calculateBudgetUsage(
       state.budgets,
       state.transactions,
@@ -609,10 +599,10 @@
     if (usage.length === 0) {
       const card = h("div", "card empty-state");
       card.style.gridColumn = "1 / -1";
-      card.appendChild(h("div", "empty-state-icon", "📉"));
+      card.appendChild(h("div", "empty-state-icon", "—"));
       card.appendChild(h("h3", "", `Nenhum orçamento definido para ${Analytics.formatMonthLabel(uiState.budgetMonth)}`));
       card.appendChild(h("p", "", "Crie limites mensais por categoria para receber alertas ao atingir 80% ou 100%."));
-      const btn = h("button", "btn btn-primary btn-sm", "➕ Criar Orçamento");
+      const btn = h("button", "btn btn-primary btn-sm", "Criar Orçamento");
       btn.type = "button";
       btn.addEventListener("click", () => openBudgetModal());
       card.appendChild(btn);
@@ -652,10 +642,10 @@
       footer.appendChild(h("span", `text-muted ${item.remaining < 0 ? "text-expense" : ""}`, remText));
 
       const btns = h("div", "row-actions");
-      const editBtn = h("button", "btn btn-secondary btn-sm", "✏️ Editar");
+      const editBtn = h("button", "btn btn-secondary btn-sm", "Editar");
       editBtn.type = "button";
       editBtn.addEventListener("click", () => openBudgetModal(item));
-      const delBtn = h("button", "btn btn-ghost btn-icon-sm", "🗑️");
+      const delBtn = h("button", "btn btn-ghost btn-sm", "Excluir");
       delBtn.type = "button";
       delBtn.title = "Excluir orçamento";
       delBtn.addEventListener("click", () => {
@@ -673,8 +663,7 @@
     });
   }
 
-  /* ==================== Renderização: Metas ==================== */
-  function renderGoalsTab(state) {
+    function renderGoalsTab(state) {
     const strip = $("goals-summary-strip");
     if (strip) {
       clearEl(strip);
@@ -702,10 +691,10 @@
     if (state.goals.length === 0) {
       const card = h("div", "card empty-state");
       card.style.gridColumn = "1 / -1";
-      card.appendChild(h("div", "empty-state-icon", "🎯"));
+      card.appendChild(h("div", "empty-state-icon", "—"));
       card.appendChild(h("h3", "", "Nenhuma meta financeira cadastrada"));
       card.appendChild(h("p", "", "Defina objetivos como reserva de emergência, viagem ou compra planejada."));
-      const btn = h("button", "btn btn-primary btn-sm", "➕ Criar Primeira Meta");
+      const btn = h("button", "btn btn-primary btn-sm", "Criar Primeira Meta");
       btn.type = "button";
       btn.addEventListener("click", () => openGoalModal());
       card.appendChild(btn);
@@ -767,16 +756,16 @@
       card.appendChild(details);
 
       const actions = h("div", "goal-actions");
-      const contribBtn = h("button", "btn btn-primary btn-sm", "➕ Aportar");
+      const contribBtn = h("button", "btn btn-primary btn-sm", "Aportar");
       contribBtn.type = "button";
       contribBtn.addEventListener("click", () => openContributeModal(goal));
 
       const rightBtns = h("div", "row-actions");
-      const editBtn = h("button", "btn btn-ghost btn-icon-sm", "✏️");
+      const editBtn = h("button", "btn btn-ghost btn-sm", "Editar");
       editBtn.type = "button";
       editBtn.title = "Editar meta";
       editBtn.addEventListener("click", () => openGoalModal(goal));
-      const delBtn = h("button", "btn btn-ghost btn-icon-sm", "🗑️");
+      const delBtn = h("button", "btn btn-ghost btn-sm", "Excluir");
       delBtn.type = "button";
       delBtn.title = "Excluir meta";
       delBtn.addEventListener("click", () => {
@@ -796,8 +785,7 @@
     });
   }
 
-  /* ==================== Renderização: Categorias ==================== */
-  function renderCategoriesTab(state) {
+    function renderCategoriesTab(state) {
     const counts = new Map();
     state.transactions.forEach((t) => {
       counts.set(t.categoryId, (counts.get(t.categoryId) || 0) + 1);
@@ -822,7 +810,7 @@
         info.appendChild(text);
 
         const actions = h("div", "row-actions");
-        const editBtn = h("button", "btn btn-ghost btn-icon-sm", "✏️");
+        const editBtn = h("button", "btn btn-ghost btn-sm", "Editar");
         editBtn.type = "button";
         editBtn.title = "Editar categoria";
         editBtn.addEventListener("click", () => openCategoryModal(cat));
@@ -830,7 +818,7 @@
 
         const isProtected = cat.id === "cat_outros_rec" || cat.id === "cat_outros_desp";
         if (!isProtected) {
-          const delBtn = h("button", "btn btn-ghost btn-icon-sm", "🗑️");
+          const delBtn = h("button", "btn btn-ghost btn-sm", "Excluir");
           delBtn.type = "button";
           delBtn.title = "Excluir categoria";
           delBtn.addEventListener("click", () => {
@@ -859,8 +847,7 @@
     fillGrid("categories-income-grid", "income");
   }
 
-  /* ==================== Renderização: Estatísticas de Armazenamento ==================== */
-  function renderDataStats(state) {
+    function renderDataStats(state) {
     const el = $("storage-stats");
     if (!el) {
       return;
@@ -883,8 +870,7 @@
     });
   }
 
-  /* ==================== Render Principal ==================== */
-  function renderAll() {
+    function renderAll() {
     const state = Store.getState();
     populateCategorySelects(state);
     syncFilterControls();
@@ -919,8 +905,7 @@
     }
   }
 
-  /* ==================== Abertura de Modais ==================== */
-  function setTransactionModalType(type, selectedCategoryId) {
+    function setTransactionModalType(type, selectedCategoryId) {
     const normalized = type === "income" ? "income" : "expense";
     $("tx-type").value = normalized;
     $("tx-type-expense-btn").classList.toggle("is-active", normalized === "expense");
@@ -969,7 +954,7 @@
     $("modal-goal-title").textContent = isEdit ? "Editar Meta Financeira" : "Nova Meta Financeira";
     $("goal-id").value = isEdit ? goal.id : "";
     $("goal-name").value = isEdit ? goal.name : "";
-    $("goal-icon").value = isEdit ? goal.icon : "🎯";
+    $("goal-icon").value = isEdit ? goal.icon : "MT";
     $("goal-target").value = isEdit ? goal.targetAmount.toFixed(2).replace(".", ",") : "";
     $("goal-current").value = isEdit ? goal.currentAmount.toFixed(2).replace(".", ",") : "";
     $("goal-deadline").value = isEdit ? goal.deadline || "" : "";
@@ -994,13 +979,12 @@
     $("cat-name").value = isEdit ? cat.name : "";
     $("cat-type").value = isEdit ? cat.type : "expense";
     $("cat-type").disabled = isEdit;
-    $("cat-icon").value = isEdit ? cat.icon : "🏷️";
+    $("cat-icon").value = isEdit ? cat.icon : "CT";
     $("cat-color").value = isEdit ? cat.color : "#6366f1";
     openModal("modal-category");
   }
 
-  /* ==================== Download / Importação de Arquivos ==================== */
-  function triggerDownload(filename, content, mimeType) {
+    function triggerDownload(filename, content, mimeType) {
     const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -1033,8 +1017,7 @@
     reader.readAsText(file, "UTF-8");
   }
 
-  /* ==================== Registro do Service Worker & Status Offline ==================== */
-  function updateNetworkStatus() {
+    function updateNetworkStatus() {
     const dot = $("network-status-dot");
     const label = $("network-status-text");
     const isOnline = navigator.onLine !== false;
@@ -1042,7 +1025,7 @@
       dot.classList.toggle("is-offline", !isOnline);
     }
     if (label) {
-      label.textContent = isOnline ? "Online • cache offline ativo" : "Modo offline (dados locais)";
+      label.textContent = isOnline ? "Local · cache offline ativo" : "Modo offline (dados locais)";
     }
   }
 
@@ -1081,8 +1064,7 @@
     showToast("Dados de demonstração carregados (6 meses, orçamentos e metas)!", "success");
   }
 
-  /* ==================== Bind de Eventos ==================== */
-  function bindEvents() {
+    function bindEvents() {
     // Abas
     document.querySelectorAll(".nav-tab").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
@@ -1242,7 +1224,7 @@
       const id = $("goal-id").value;
       const payload = {
         name: $("goal-name").value,
-        icon: $("goal-icon").value || "🎯",
+        icon: $("goal-icon").value || "MT",
         targetAmount: $("goal-target").value,
         currentAmount: $("goal-current").value || "0",
         deadline: $("goal-deadline").value,
@@ -1287,7 +1269,7 @@
       const payload = {
         name: $("cat-name").value,
         type: $("cat-type").value,
-        icon: $("cat-icon").value || "🏷️",
+        icon: $("cat-icon").value || "CT",
         color: $("cat-color").value
       };
       try {
@@ -1370,9 +1352,17 @@
     global.addEventListener("offline", updateNetworkStatus);
   }
 
-  /* ==================== Inicialização ==================== */
-  function init() {
+    function init() {
     applyTheme(Store.getTheme());
+    let hasStored = false;
+    try {
+      hasStored = Boolean(global.localStorage && global.localStorage.getItem(Store.STORAGE_KEY));
+    } catch (_err) {
+      hasStored = false;
+    }
+    if (!hasStored && Store.getState().transactions.length === 0) {
+      Store.loadDemoData();
+    }
     bindEvents();
     Store.subscribe(() => renderAll());
     updateNetworkStatus();
