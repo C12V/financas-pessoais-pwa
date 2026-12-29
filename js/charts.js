@@ -161,7 +161,7 @@
     const validItems = (Array.isArray(items) ? items : []).filter((it) => Number(it.amount) > 0);
     if (validItems.length === 0) {
       const empty = createHtmlEl("div", "chart-empty");
-      empty.appendChild(createHtmlEl("span", "chart-empty-icon", "🍩"));
+      empty.appendChild(createHtmlEl("span", "chart-empty-icon", "—"));
       empty.appendChild(createHtmlEl("p", "chart-empty-title", "Sem despesas no período"));
       empty.appendChild(
         createHtmlEl("p", "chart-empty-sub", "Registre despesas ou carregue os dados de demonstração.")
@@ -353,7 +353,7 @@
       const swatch = createHtmlEl("span", "legend-swatch");
       swatch.style.backgroundColor = item.color;
       left.appendChild(swatch);
-      left.appendChild(createHtmlEl("span", "legend-name", `${item.icon || ""} ${item.name}`.trim()));
+      left.appendChild(createHtmlEl("span", "legend-name", item.name));
 
       const right = createHtmlEl("div", "donut-legend-right");
       right.appendChild(createHtmlEl("span", "legend-amount", fmt.formatCurrency(item.amount)));
@@ -400,7 +400,7 @@
     const hasValues = data.some((d) => Number(d.income) > 0 || Number(d.expense) > 0);
     if (data.length === 0 || !hasValues) {
       const empty = createHtmlEl("div", "chart-empty");
-      empty.appendChild(createHtmlEl("span", "chart-empty-icon", "📊"));
+      empty.appendChild(createHtmlEl("span", "chart-empty-icon", "—"));
       empty.appendChild(createHtmlEl("p", "chart-empty-title", "Sem movimentação no período"));
       empty.appendChild(
         createHtmlEl("p", "chart-empty-sub", "Adicione receitas e despesas para visualizar o fluxo mensal.")
@@ -425,7 +425,7 @@
 
     const width = 640;
     const height = 276;
-    const margin = { top: 18, right: 16, bottom: 38, left: 72 };
+    const margin = { top: 18, right: 16, bottom: 38, left: 86 };
     const plotWidth = width - margin.left - margin.right;
     const plotHeight = height - margin.top - margin.bottom;
 
@@ -543,7 +543,7 @@
         y: margin.top,
         width: Math.max(10, slotWidth - 4).toFixed(2),
         height: plotHeight,
-        rx: 8,
+        rx: 2,
         class: "bar-hit-area"
       });
       g.appendChild(hitArea);
