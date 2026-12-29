@@ -6,25 +6,25 @@
   const SCHEMA_VERSION = 1;
 
   const DEFAULT_CATEGORIES = [
-    { id: "cat_salario", name: "Salário", type: "income", color: "#10b981", icon: "💼" },
-    { id: "cat_freelance", name: "Freelance", type: "income", color: "#06b6d4", icon: "💻" },
-    { id: "cat_investimentos", name: "Rendimentos", type: "income", color: "#3b82f6", icon: "📈" },
-    { id: "cat_outros_rec", name: "Outras Receitas", type: "income", color: "#8b5cf6", icon: "🎁" },
-    { id: "cat_moradia", name: "Moradia", type: "expense", color: "#f97316", icon: "🏠" },
-    { id: "cat_alimentacao", name: "Alimentação", type: "expense", color: "#ef4444", icon: "🛒" },
-    { id: "cat_transporte", name: "Transporte", type: "expense", color: "#eab308", icon: "🚗" },
-    { id: "cat_saude", name: "Saúde", type: "expense", color: "#ec4899", icon: "💊" },
-    { id: "cat_educacao", name: "Educação", type: "expense", color: "#6366f1", icon: "📚" },
-    { id: "cat_lazer", name: "Lazer", type: "expense", color: "#a855f7", icon: "🎬" },
-    { id: "cat_contas", name: "Contas & Serviços", type: "expense", color: "#14b8a6", icon: "⚡" },
-    { id: "cat_metas", name: "Metas & Reservas", type: "expense", color: "#0ea5e9", icon: "🎯" },
-    { id: "cat_outros_desp", name: "Outras Despesas", type: "expense", color: "#64748b", icon: "📦" }
+    { id: "cat_salario", name: "Salário", type: "income", color: "#1B4332", icon: "SL" },
+    { id: "cat_freelance", name: "Freelance", type: "income", color: "#2D6A4F", icon: "FR" },
+    { id: "cat_investimentos", name: "Rendimentos", type: "income", color: "#3B5998", icon: "RD" },
+    { id: "cat_outros_rec", name: "Outras Receitas", type: "income", color: "#5C6B73", icon: "OR" },
+    { id: "cat_moradia", name: "Moradia", type: "expense", color: "#7F4F24", icon: "MR" },
+    { id: "cat_alimentacao", name: "Alimentação", type: "expense", color: "#9B2226", icon: "AL" },
+    { id: "cat_transporte", name: "Transporte", type: "expense", color: "#8B5E1A", icon: "TP" },
+    { id: "cat_saude", name: "Saúde", type: "expense", color: "#6D3B47", icon: "SD" },
+    { id: "cat_educacao", name: "Educação", type: "expense", color: "#2B4C7E", icon: "ED" },
+    { id: "cat_lazer", name: "Lazer", type: "expense", color: "#5F4B66", icon: "LZ" },
+    { id: "cat_contas", name: "Contas e Serviços", type: "expense", color: "#3A5A5E", icon: "CS" },
+    { id: "cat_metas", name: "Metas e Reservas", type: "expense", color: "#1B4332", icon: "MT" },
+    { id: "cat_outros_desp", name: "Outras Despesas", type: "expense", color: "#5C6360", icon: "OD" }
   ];
 
   const CATEGORY_COLORS = [
-    "#10b981", "#06b6d4", "#3b82f6", "#6366f1", "#8b5cf6",
-    "#a855f7", "#ec4899", "#ef4444", "#f97316", "#eab308",
-    "#14b8a6", "#0ea5e9", "#84cc16", "#64748b"
+    "#1B4332", "#2D6A4F", "#3A5A5E", "#2B4C7E", "#3B5998",
+    "#5F4B66", "#6D3B47", "#9B2226", "#7F4F24", "#8B5E1A",
+    "#4A5D23", "#5C6360", "#4A4E69", "#6C584C"
   ];
 
   const listeners = new Set();
@@ -170,7 +170,7 @@
     const color = /^#[0-9a-fA-F]{6}$/.test(String(raw.color || ""))
       ? String(raw.color)
       : CATEGORY_COLORS[0];
-    const icon = String(raw.icon || "🏷️").trim().slice(0, 8) || "🏷️";
+    const icon = String(raw.icon || "CT").trim().slice(0, 4) || "CT";
     return {
       id: typeof raw.id === "string" && raw.id.trim() ? raw.id.trim() : generateId("cat"),
       name: name.slice(0, 48),
@@ -262,7 +262,7 @@
       currentAmount: currentAmount,
       deadline: deadline,
       color: color,
-      icon: String(raw.icon || "🎯").trim().slice(0, 8) || "🎯",
+      icon: String(raw.icon || "MT").trim().slice(0, 4) || "MT",
       contributions: contributions
     };
   }
@@ -466,7 +466,7 @@
       name: name,
       type: type,
       color: payload.color || CATEGORY_COLORS[state.categories.length % CATEGORY_COLORS.length],
-      icon: payload.icon || "🏷️"
+      icon: payload.icon || "CT"
     });
     state.categories.push(cat);
     persist();
@@ -585,7 +585,7 @@
         : 0,
       deadline: payload.deadline || "",
       color: payload.color || "#0ea5e9",
-      icon: payload.icon || "🎯",
+      icon: payload.icon || "MT",
       contributions: []
     });
     if (!goal) {
@@ -865,7 +865,7 @@
             name: rawCatName,
             type: rawType,
             color: CATEGORY_COLORS[state.categories.length % CATEGORY_COLORS.length],
-            icon: rawType === "income" ? "💰" : "🏷️"
+            icon: rawType === "income" ? "RC" : "CT"
           });
           if (created) {
             state.categories.push(created);
@@ -1038,8 +1038,8 @@
         targetAmount: 30000,
         currentAmount: 18600,
         deadline: makeDateInMonth(offsetMonth(currentMonth, 10), 28),
-        color: "#10b981",
-        icon: "🛡️",
+        color: "#1B4332",
+        icon: "RE",
         contributions: [
           { id: generateId("ctr"), date: makeDateInMonth(offsetMonth(currentMonth, -2), 15), amount: 1200, note: "Aporte mensal" },
           { id: generateId("ctr"), date: makeDateInMonth(offsetMonth(currentMonth, -1), 15), amount: 800, note: "Aporte mensal" },
@@ -1052,8 +1052,8 @@
         targetAmount: 12000,
         currentAmount: 5400,
         deadline: makeDateInMonth(offsetMonth(currentMonth, 8), 15),
-        color: "#0ea5e9",
-        icon: "✈️",
+        color: "#2B4C7E",
+        icon: "VJ",
         contributions: [
           { id: generateId("ctr"), date: makeDateInMonth(offsetMonth(currentMonth, -1), 20), amount: 900, note: "Economia freelance" }
         ]
@@ -1064,8 +1064,8 @@
         targetAmount: 6500,
         currentAmount: 4850,
         deadline: makeDateInMonth(offsetMonth(currentMonth, 3), 30),
-        color: "#8b5cf6",
-        icon: "💻",
+        color: "#5F4B66",
+        icon: "EQ",
         contributions: [
           { id: generateId("ctr"), date: makeDateInMonth(currentMonth, 8), amount: 550, note: "Reserva para equipamento" }
         ]
