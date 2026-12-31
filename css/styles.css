@@ -1213,3 +1213,11 @@ code {
     grid-template-columns: 1fr;
   }
 }
+
+.u-w-full { width: 100%; }
+.u-w-auto { width: auto; }
+.u-m-0 { margin: 0; }
+.u-mb-0 { margin-bottom: 0; }
+.u-mb-4 { margin-bottom: 1rem; }
+.u-mt-3 { margin-top: 0.75rem; }
+.u-mt-4 { margin-top: 1rem; }

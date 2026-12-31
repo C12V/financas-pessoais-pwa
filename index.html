@@ -116,7 +116,7 @@
         </div>
 
         <div class="filter-field">
-          <button id="btn-reset-filters" type="button" class="btn btn-secondary" style="width: 100%;">
+          <button id="btn-reset-filters" type="button" class="btn btn-secondary u-w-full">
             Limpar filtros
           </button>
         </div>
@@ -167,7 +167,7 @@
               <h2 class="card-title">Fluxo de Caixa Mensal</h2>
               <p class="card-subtitle">Receitas vs despesas dos últimos 6 meses (SVG interativo)</p>
             </div>
-            <select id="cashflow-range-select" class="select" style="width: auto;" aria-label="Janela do fluxo de caixa">
+            <select id="cashflow-range-select" class="select u-w-auto" aria-label="Janela do fluxo de caixa">
               <option value="4">4 meses</option>
               <option value="6" selected>6 meses</option>
               <option value="12">12 meses</option>
@@ -293,7 +293,7 @@
           <p class="section-desc">Defina limites por categoria de despesa. Alertas automáticos em <strong>&ge; 80%</strong> (atenção) e <strong>&ge; 100%</strong> (estourado).</p>
         </div>
         <div class="header-actions">
-          <input id="budget-view-month" type="month" class="input" style="width: auto;" aria-label="Mês do orçamento" />
+          <input id="budget-view-month" type="month" class="input u-w-auto" aria-label="Mês do orçamento" />
           <button id="btn-new-budget" type="button" class="btn btn-primary btn-sm">Novo Orçamento</button>
         </div>
       </div>
@@ -328,7 +328,7 @@
         </div>
       </div>
 
-      <div class="card" style="margin-bottom: 1rem;">
+      <div class="card u-mb-4">
         <div class="card-header">
           <h3 class="card-title">Despesas</h3>
         </div>
@@ -360,7 +360,7 @@
             <label class="btn btn-secondary" for="input-import-json">Importar JSON</label>
             <input id="input-import-json" type="file" accept=".json,application/json" class="sr-only" />
           </div>
-          <div style="margin-top: 0.75rem;">
+          <div class="u-mt-3">
             <label class="inline-check">
               <input id="chk-json-merge" type="checkbox" />
               Mesclar com os dados atuais (em vez de substituir tudo)
@@ -399,9 +399,9 @@
         </article>
       </div>
 
-      <article class="card" style="margin-top: 1rem;">
+      <article class="card u-mt-4">
         <h3 class="card-title">Resumo do Armazenamento Local</h3>
-        <div id="storage-stats" class="filtered-summary" style="margin-top: 0.75rem; margin-bottom: 0;"></div>
+        <div id="storage-stats" class="filtered-summary u-mt-3 u-mb-0"></div>
       </article>
     </section>
   </main>
@@ -547,7 +547,7 @@
       <form id="form-goal-contribute">
         <div class="modal-body">
           <input id="contribute-goal-id" type="hidden" />
-          <p id="contribute-goal-label" class="card-subtitle" style="margin: 0;"></p>
+          <p id="contribute-goal-label" class="card-subtitle u-m-0"></p>
           <div class="form-grid-2">
             <div class="filter-field">
               <label class="field-label" for="contribute-amount">Valor do aporte (R$) *</label>
