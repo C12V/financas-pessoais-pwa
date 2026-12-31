@@ -99,7 +99,7 @@ Como todos os assets usam caminhos relativos (`./...`), nenhuma alteração de c
 
 ## Verificação e Testes Automatizados
 
-O projeto inclui a suíte `tests/verify_app.py` (Python 3 padrão, sem pacotes extras), que valida:
+O projeto inclui a suíte `tests/verify_app.py` (Python 3 padrão, sem pacotes extras), que válida:
 
 - Existência e integridade de todos os arquivos obrigatórios.
 - Validade XML dos ícones SVG em `icons/`.
